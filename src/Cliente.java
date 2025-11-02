@@ -59,6 +59,7 @@ public class Cliente extends Usuario implements pedirPorTeclado{
             if (resp2==1) {
 
                 System.out.println("COMPRA FINALIZADA CON EXITO");
+                this.carrito= new Carrito();
                 return true;
             }
 

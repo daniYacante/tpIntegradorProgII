@@ -297,7 +297,7 @@ public class Tienda implements pedirPorTeclado {
                         break;
                     case 3:
                         ((Cliente) user).verCarrito();
-                        if (((Cliente) user).getCarrito()!=null){
+                        if (!((Cliente) user).getCarrito().getProductos().isEmpty()) {
                             try {
                                 if(((Cliente) user).pagar()){
                                     try {
@@ -316,6 +316,7 @@ public class Tienda implements pedirPorTeclado {
                         this.explorarTienda();
                         break;
                     default:
+                        System.out.println("Gracias por elegirnos! Vuelva pronto");
                         seguir = false;
                         break;
                 }
@@ -453,8 +454,11 @@ public class Tienda implements pedirPorTeclado {
 
     public void actulizarStock(ArrayList<Producto> productos) throws SQLException{
         for(Producto p: productos){
+
             Statement stm = this.conn.createStatement();
-            stm.executeUpdate("UPDATE "+p.getCategoria()+"SET Stock="+(p.getStock()-1)+ "WHERE Product_Id="+p.getId());
+            ResultSet rs=stm.executeQuery("SELECT * FROM Productos WHERE Id="+p.getId());
+            String tipo = rs.getString("Tipo");
+            stm.executeUpdate("UPDATE "+tipo+" SET Stock= "+(p.getStock()-1)+ " WHERE Product_Id="+p.getId());
             stm.close();
         }
     }
