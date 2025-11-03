@@ -48,6 +48,9 @@ public class Cliente extends Usuario implements pedirPorTeclado{
         //El cliente agrega el id de un producto a su carrito
         this.carrito.agregarProducto(item);
     }
+    public void vaciarCarrito(){
+        this.carrito=new  Carrito();
+    }
     public boolean pagar() throws EntradaInvalidaException {
         //El cliente paga el total de su carrito generando una orden de compra
         int resp=(int)leerPorTeclado("¿Finalizar compra?:\n1) Si\n2) No",Integer.class);
@@ -59,6 +62,7 @@ public class Cliente extends Usuario implements pedirPorTeclado{
             if (resp2==1) {
 
                 System.out.println("COMPRA FINALIZADA CON EXITO");
+                //this.carrito.vaciarCarrito();
                 return true;
             }
 
