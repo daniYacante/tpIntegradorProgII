@@ -28,12 +28,13 @@ public class Administrador extends Usuario implements pedirPorTeclado{
             ResultSetMetaData metaData = rs.getMetaData();
             int columnas = metaData.getColumnCount();
             for (int i = 1; i <= columnas; i++) {
-                System.out.print(metaData.getColumnName(i) + "\t");
+                System.out.printf("%-8s\t",metaData.getColumnName(i));
             }
+            //String.format("ID: %d\tMarca: %-8s\tPantalla: %-8f\tResolucion: %-8s\tTipo Pantalla: %-8s\tPrecio: %-8.2f",id,marca,pantalla,resolucion,tipoPantalla,precio)
             System.out.println();
             while (rs.next()) {
                 for (int i = 1; i <= columnas; i++) {
-                    System.out.print(rs.getString(i) + "\t");
+                    System.out.printf("%-8s\t",rs.getString(i));
                 }
                 System.out.println();
             }
