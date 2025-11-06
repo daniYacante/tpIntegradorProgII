@@ -302,6 +302,8 @@ public class Tienda implements pedirPorTeclado {
                                 if(((Cliente) user).pagar()){
                                     try {
                                         actulizarStock(((Cliente)user).getCarrito().getProductos());
+                                        agregarHistorial(((Cliente)user).getCarrito().getProductos());
+                                        ((Cliente)user).vaciarCarrito();
                                     }catch (Exception e){
                                         System.out.println(e.getMessage());
                                     }
@@ -461,6 +463,20 @@ public class Tienda implements pedirPorTeclado {
             stm.executeUpdate("UPDATE "+tipo+" SET Stock= "+(p.getStock()-1)+ " WHERE Product_Id="+p.getId());
             stm.close();
         }
+    }
+    public void agregarHistorial(ArrayList<Producto> productos) throws SQLException {
+        String sql = "INSERT INTO HistorialCompras(Id, Categoria, Marca, Precio, Id_Cliente) VALUES (?, ?, ?, ?, ?)";
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        for (Producto p : productos) {
+            pstmt.setInt(1, p.getId());
+            pstmt.setString(2, p.getCategoria());
+            pstmt.setString(3, p.getMarca());
+            pstmt.setDouble(4, p.getPrecio());
+            pstmt.setInt(5, ((Cliente) user).getId());
+            pstmt.executeUpdate();
+            System.out.println("Agregado al historial");
+        }
+        pstmt.close();
     }
     public void crearUsuario(String userName, String password){
         if(checkCredenciales(userName, password)) {

@@ -1,4 +1,5 @@
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,12 +28,13 @@ public class Administrador extends Usuario implements pedirPorTeclado{
             ResultSetMetaData metaData = rs.getMetaData();
             int columnas = metaData.getColumnCount();
             for (int i = 1; i <= columnas; i++) {
-                System.out.print(metaData.getColumnName(i) + "\t");
+                System.out.printf("%-8s\t",metaData.getColumnName(i));
             }
+            //String.format("ID: %d\tMarca: %-8s\tPantalla: %-8f\tResolucion: %-8s\tTipo Pantalla: %-8s\tPrecio: %-8.2f",id,marca,pantalla,resolucion,tipoPantalla,precio)
             System.out.println();
             while (rs.next()) {
                 for (int i = 1; i <= columnas; i++) {
-                    System.out.print(rs.getString(i) + "\t");
+                    System.out.printf("%-8s\t",rs.getString(i));
                 }
                 System.out.println();
             }
@@ -249,9 +251,9 @@ public class Administrador extends Usuario implements pedirPorTeclado{
         }
     }
     private void addToTabla(Connection conn, String tabla) throws EntradaInvalidaException, SQLException {
-        StringBuilder sql = new StringBuilder("INSERT INTO"+tabla+" VALUES(");
-        Map<String, Object> values = new HashMap<>();
-
+        StringBuilder sql = new StringBuilder("INSERT INTO "+tabla+" VALUES(NULL,");
+        //Map<String, Object> values = new HashMap<>();
+        ArrayList<Object> values = new ArrayList<>();
         String sqlColumns = "SELECT * FROM " + tabla;
         try{
             Statement stmt = conn.createStatement();
@@ -259,32 +261,33 @@ public class Administrador extends Usuario implements pedirPorTeclado{
             ResultSetMetaData metaData = rs.getMetaData();
             int columnas = metaData.getColumnCount();
             System.out.println("Ingrese los valores para los siguientes campos:");
-            for (int i = 1; i <= columnas; i++) {
+            for (int i = 2; i <= columnas; i++) {
                 String valor=leerPorTeclado(metaData.getColumnName(i)+": ",String.class).toString();
-                values.put(metaData.getColumnName(i), valor);
+                //values.put(metaData.getColumnName(i), valor);
+                try {
+                    values.addLast(Integer.parseInt(valor));
+                }catch (Exception e){
+                    values.addLast(valor);
+                }
             }
             System.out.println();
         } catch (SQLException e) {
             throw new SQLException("Error al mostrar las columnas: " + e.getMessage());
         }
-        int i = 0;
-        for (String campo : values.keySet()) {
-            sql.append(campo).append(" = ?");
+        for (int i=0;i<values.size();i++) {
+            sql.append("?");
             if (i < values.size() - 1) {
-                sql.append(", ");
+                sql.append(",");
             }
-            i++;
         }
 
         sql.append(")");
 
         try{
             PreparedStatement stmt = conn.prepareStatement(sql.toString(),Statement.RETURN_GENERATED_KEYS);
-            int index = 1;
-            for (Object valor : values.values()) {
-                stmt.setObject(index++, valor);
+            for (int i=1;i<values.size()+1;i++) {
+                stmt.setObject(i, values.get(i-1));
             }
-
             stmt.executeUpdate();
             ResultSet rs = stmt.getGeneratedKeys();
             rs.next();
